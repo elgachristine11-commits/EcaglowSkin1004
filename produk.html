@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Produk – Eca Glow</title>
+<link rel="stylesheet" href="../css/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.BASE='../'</script><script src="../js/config.js"></script><script src="../js/common.js"></script></head>
+<body><header id="nav"></header>
+<main><h1>Data produk</h1>
+<form class="card" id="f"><input type="hidden" id="id">
+<div class="two" style="grid-template-columns:1fr 1fr"><div><label for="nama">Nama produk</label><input id="nama" required></div>
+<div><label for="kat">Kategori</label><select id="kat"></select></div>
+<div><label for="harga">Harga (Rp)</label><input id="harga" type="number" min="0" required></div>
+<div><label for="stok">Stok</label><input id="stok" type="number" min="0" required></div></div>
+<label for="gambar">Foto produk (path, mis. images/nama.jpg, atau URL)</label><input id="gambar" type="text">
+<label for="desk">Deskripsi</label><textarea id="desk" rows="2"></textarea>
+<p style="margin-top:14px"><button class="btn" id="simpan">Simpan produk</button> <button type="button" class="btn alt" onclick="reset()">Batal</button></p></form>
+<div class="card"><table id="tb"></table></div></main>
+<script>
+let data=[];
+async function muat(){
+  const {data:d,error}=await sb.from('products').select('*, categories(nama_kategori)').order('id');
+  if(error) return toast(error.message,true);data=d;
+  tb.innerHTML='<tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>'+d.map(p=>
+   `<tr><td>${esc(p.nama_produk)}</td><td>${esc(p.categories?.nama_kategori||'-')}</td><td>${rupiah(p.harga)}</td><td>${p.stok}</td>
+   <td><button class="btn alt sm" onclick="ubah(${p.id})">Ubah</button> <button class="btn alt sm" onclick="hapus(${p.id})">Hapus</button></td></tr>`).join('');
+}
+function reset(){f.reset();id.value=''}
+function ubah(i){const p=data.find(x=>x.id===i);id.value=p.id;nama.value=p.nama_produk;kat.value=p.category_id||'';harga.value=p.harga;stok.value=p.stok;gambar.value=p.gambar_url||'';desk.value=p.deskripsi||'';scrollTo(0,0)}
+async function hapus(i){
+  if(!confirm('Hapus produk ini?')) return;
+  const {error}=await sb.from('products').delete().eq('id',i);
+  error?toast('Gagal hapus (produk sudah pernah dipesan?)',true):(toast('Produk dihapus'),muat());
+}
+f.onsubmit=async e=>{
+  e.preventDefault();
+  const row={nama_produk:nama.value,category_id:kat.value||null,harga:+harga.value,stok:+stok.value,gambar_url:gambar.value||null,deskripsi:desk.value};
+  const r=id.value?await sb.from('products').update(row).eq('id',id.value):await sb.from('products').insert(row);
+  if(r.error) return toast(r.error.message,true);
+  toast('Produk disimpan');reset();muat();
+};
+(async()=>{
+  const me=await guard('admin');if(!me)return;renderNav(me);
+  const {data:k}=await sb.from('categories').select('*');
+  kat.innerHTML='<option value="">Tanpa kategori</option>'+k.map(c=>'<option value="'+c.id+'">'+esc(c.nama_kategori)+'</option>').join('');
+  muat();
+})();
+</script></body></html>

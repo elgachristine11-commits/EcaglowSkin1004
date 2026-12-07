@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pesanan – Eca Glow</title>
+<link rel="stylesheet" href="../css/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.BASE='../'</script><script src="../js/config.js"></script><script src="../js/common.js"></script></head>
+<body><header id="nav"></header>
+<main><h1>Kelola pesanan</h1><div id="list"></div></main>
+<script>
+async function muat(){
+  const {data,error}=await sb.from('orders').select('*, profiles(nama_lengkap), order_items(qty,products(nama_produk)), payments(*)').order('created_at',{ascending:false});
+  if(error) return toast(error.message,true);
+  list.innerHTML=data.length?data.map(o=>{
+    const py=o.payments;
+    const bukti=py?.bukti_url?'<button class="btn alt sm" onclick="lihat(\''+esc(py.bukti_url)+'\')">Lihat bukti bayar</button>':'<span class="muted">Belum ada bukti bayar</span>';
+    const verif=(py?.bukti_url&&py.status!=='valid'&&o.status==='menunggu_pembayaran')?` <button class="btn sm" onclick="valid(${o.id})">Verifikasi</button> <button class="btn alt sm" onclick="tolak(${o.id})">Tolak</button>`:'';
+    const opsi=['menunggu_pembayaran','dikemas','dikirim','selesai','batal'].map(s=>'<option value="'+s+'" '+(s===o.status?'selected':'')+'>'+STATUS[s]+'</option>').join('');
+    return `<div class="card"><b>#${o.id} · ${esc(o.profiles?.nama_lengkap||'-')}</b> · ${rupiah(o.total_harga)}
+    <p class="muted">${esc(o.alamat_kirim)} · ${esc(py?.metode||'')} · bayar: ${esc(py?.status||'-')}</p>
+    <p class="muted">${o.order_items.map(i=>esc(i.products?.nama_produk)+' ×'+i.qty).join(', ')}</p>
+    <p style="margin-top:10px">${bukti}${verif}</p>
+    <p style="margin-top:10px;max-width:240px"><select onchange="ubahStatus(${o.id},this.value)" aria-label="Status pesanan">${opsi}</select></p></div>`}).join(''):'<p class="muted">Belum ada pesanan.</p>';
+}
+async function lihat(path){
+  const {data,error}=await sb.storage.from('bukti-bayar').createSignedUrl(path,300);
+  error?toast(error.message,true):window.open(data.signedUrl,'_blank');
+}
+async function valid(id){
+  const a=await sb.from('payments').update({status:'valid'}).eq('order_id',id);
+  const b=await sb.from('orders').update({status:'dikemas'}).eq('id',id);
+  (a.error||b.error)?toast((a.error||b.error).message,true):(toast('Pembayaran valid, pesanan dikemas'),muat());
+}
+async function tolak(id){
+  const {error}=await sb.from('payments').update({status:'ditolak',bukti_url:null}).eq('order_id',id);
+  error?toast(error.message,true):(toast('Bukti ditolak, pelanggan diminta kirim ulang'),muat());
+}
+async function ubahStatus(id,s){
+  const {error}=await sb.from('orders').update({status:s}).eq('id',id);
+  error?toast(error.message,true):toast('Status diperbarui');
+}
+(async()=>{const me=await guard('admin');if(!me)return;renderNav(me);muat()})();
+</script></body></html>

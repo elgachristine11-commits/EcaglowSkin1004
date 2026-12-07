@@ -1,0 +1,29 @@
+flowchart TD
+    subgraph PEL["Pelanggan"]
+        direction TB
+        a1([●  Mulai]) --> a2[Login]
+        a2 --> a3[Pilih produk]
+        a3 --> a4[Tambah ke keranjang]
+        a4 --> a5[Checkout & isi alamat]
+        a5 --> a9[Upload bukti bayar]
+    end
+    subgraph SYS["Sistem (Web + Supabase)"]
+        direction TB
+        b1[Validasi akun] --> b2[Tampilkan katalog]
+        b2 --> b3{Stok tersedia?}
+        b3 -- Ya --> b4[Buat pesanan: status 'Menunggu Pembayaran']
+        b3 -- Tidak --> b5[Tampilkan pesan stok habis]
+        b4 --> b6[Simpan bukti bayar ke Storage]
+    end
+    subgraph ADM["Admin"]
+        direction TB
+        c1[Terima notifikasi pesanan] --> c2{Pembayaran valid?}
+        c2 -- Ya --> c3[Ubah status 'Dikemas' lalu 'Dikirim']
+        c2 -- Tidak --> c4[Tolak & minta bayar ulang]
+        c3 --> c5([◉  Selesai])
+    end
+    a2 --> b1
+    a5 --> b3
+    b5 --> a3
+    a9 --> b6
+    b6 --> c1

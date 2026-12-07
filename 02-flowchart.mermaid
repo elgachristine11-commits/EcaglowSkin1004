@@ -1,0 +1,21 @@
+flowchart TD
+    S([Mulai]) --> W[Buka website Eca Glow]
+    W --> K[Lihat katalog produk]
+    K --> L{Sudah login?}
+    L -- Belum --> LG[Login / Registrasi]
+    LG --> V{Data valid?}
+    V -- Tidak --> LG
+    V -- Ya --> R{Peran pengguna}
+    L -- Sudah --> R
+    R -- Admin --> D[Dashboard Admin]
+    D --> D1[Kelola produk / pesanan / laporan]
+    D1 --> Z
+    R -- Pelanggan --> C[Pilih produk & masukkan keranjang]
+    C --> CO[Checkout: isi alamat & pilih pembayaran]
+    CO --> ST{Stok cukup?}
+    ST -- Tidak --> C
+    ST -- Ya --> O[Simpan pesanan ke database cloud]
+    O --> B[Upload bukti pembayaran]
+    B --> VP[Admin verifikasi pembayaran]
+    VP --> SH[Pesanan diproses & dikirim]
+    SH --> Z([Selesai])

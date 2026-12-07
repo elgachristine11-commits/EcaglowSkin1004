@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eca Glow – Rancangan Antarmuka</title>
+<style>
+:root{
+  --plum:#3B1B34; --rose:#D9708F; --petal:#FDF0F4; --mint:#CFE8DC; --paper:#FFFFFF;
+  --ink:#2A1626; --muted:#7A6674; --line:#EBD3DC; --ok:#2E7D5B; --warn:#B7791F;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --plum:#F3C9D8; --rose:#E88AA8; --petal:#24121F; --mint:#1F3A2F; --paper:#2E1A29;
+    --ink:#F6E8EE; --muted:#B79BAC; --line:#4A2E43; --ok:#6FCF9F; --warn:#E5B567; color-scheme:dark; }
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Figtree","Segoe UI",system-ui,sans-serif;background:var(--petal);color:var(--ink);line-height:1.5}
+h1,h2,h3,.brand{font-family:"DM Serif Display",Georgia,serif;font-weight:400;color:var(--plum)}
+.top{padding:20px 20px 0;max-width:980px;margin:auto}
+.top p{color:var(--muted);font-size:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;max-width:980px;margin:16px auto 0;padding:0 20px}
+nav button{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--plum);color:var(--petal);border-color:var(--plum)}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+main{max-width:980px;margin:16px auto 40px;padding:0 20px}
+.screen{display:none;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.screen.on{display:block}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+.brand{font-size:24px}
+.bar span{font-size:14px;color:var(--muted)}
+.pad{padding:24px 20px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--petal);color:var(--ink);font:inherit}
+.btn{display:inline-block;border:0;background:var(--rose);color:#2A0F1F;padding:10px 18px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.login{display:grid;grid-template-columns:1fr 1fr;min-height:380px}
+.login .art{background:var(--plum);color:var(--petal);padding:32px;display:flex;flex-direction:column;justify-content:flex-end}
+.login .art h2{color:var(--petal);font-size:34px;line-height:1.1}
+.login .art p{opacity:.8;margin-top:8px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.prod{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--petal)}
+.prod .img{height:120px;display:grid;place-items:center;font-size:42px}
+.prod div.t{padding:12px}
+.prod b{display:block;font-size:15px}
+.prod small{color:var(--muted)}
+.prod .price{margin:6px 0 10px;font-weight:600;color:var(--plum)}
+.tools{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.tools input{max-width:260px}.tools select{max-width:180px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+.tag{padding:2px 10px;border-radius:999px;font-size:12px;background:var(--mint);color:var(--ok)}
+.tag.w{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:24px}
+.sum{background:var(--petal);border:1px solid var(--line);border-radius:10px;padding:16px;height:fit-content}
+.sum div{display:flex;justify-content:space-between;margin:6px 0;font-size:14px}
+.sum .tot{font-weight:700;font-size:17px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:22px}
+.stats div{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--petal)}
+.stats b{display:block;font-family:"DM Serif Display",Georgia,serif;font-size:26px;color:var(--plum);font-weight:400}
+.stats small{color:var(--muted)}
+@media(max-width:700px){.login,.two{grid-template-columns:1fr}.login .art{min-height:160px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Eca Glow – Rancangan Antarmuka</h1>
+  <p>Mockup 5 halaman utama. Pilih tab untuk melihat tiap halaman.</p>
+</div>
+<nav role="tablist" aria-label="Halaman">
+  <button role="tab" aria-selected="true" data-t="s1">Login</button>
+  <button role="tab" aria-selected="false" data-t="s2">Katalog</button>
+  <button role="tab" aria-selected="false" data-t="s3">Keranjang & Checkout</button>
+  <button role="tab" aria-selected="false" data-t="s4">Dashboard Admin</button>
+  <button role="tab" aria-selected="false" data-t="s5">Data Produk</button>
+</nav>
+<main>
+
+<section class="screen on" id="s1">
+  <div class="login">
+    <div class="art"><h2>Kulit sehat, percaya diri tiap hari.</h2><p>Belanja skincare Eca Glow dari mana saja.</p></div>
+    <div class="pad">
+      <div class="brand">Eca Glow</div>
+      <label for="em">Email</label><input id="em" type="email" placeholder="nama@email.com">
+      <label for="pw">Kata sandi</label><input id="pw" type="password" placeholder="Minimal 8 karakter">
+      <p style="margin-top:18px"><button class="btn">Masuk</button> <button class="btn alt">Daftar akun</button></p>
+      <p style="margin-top:14px;font-size:13px;color:var(--muted)">Autentikasi memakai Supabase Auth.</p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s2">
+  <div class="bar"><span class="brand">Eca Glow</span><span>Katalog · Keranjang (2) · Pesanan saya · Keluar</span></div>
+  <div class="pad">
+    <div class="tools"><input type="search" placeholder="Cari produk" aria-label="Cari produk">
+      <select aria-label="Kategori"><option>Semua kategori</option><option>Serum</option><option>Pembersih</option><option>Pelembap</option><option>Tabir surya</option></select></div>
+    <div class="grid">
+      <div class="prod"><div class="img" style="background:#F6C9D6">🧴</div><div class="t"><b>Glow Serum</b><small>Serum · stok 24</small><div class="price">Rp 89.000</div><button class="btn">Tambah</button></div></div>
+      <div class="prod"><div class="img" style="background:#CFE8DC">🫧</div><div class="t"><b>Gentle Cleanser</b><small>Pembersih · stok 40</small><div class="price">Rp 49.000</div><button class="btn">Tambah</button></div></div>
+      <div class="prod"><div class="img" style="background:#F9E1C8">🧴</div><div class="t"><b>Daily Moisturizer</b><small>Pelembap · stok 18</small><div class="price">Rp 65.000</div><button class="btn">Tambah</button></div></div>
+      <div class="prod"><div class="img" style="background:#E3D5F0">☀️</div><div class="t"><b>Sunscreen SPF 50</b><small>Tabir surya · stok 0</small><div class="price">Rp 75.000</div><button class="btn alt" disabled>Stok habis</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s3">
+  <div class="bar"><span class="brand">Keranjang & Checkout</span><span>Langkah 2 dari 3</span></div>
+  <div class="pad two">
+    <div>
+      <table><tr><th>Produk</th><th>Qty</th><th>Subtotal</th></tr>
+        <tr><td>Glow Serum</td><td>1</td><td>Rp 89.000</td></tr>
+        <tr><td>Gentle Cleanser</td><td>2</td><td>Rp 98.000</td></tr></table>
+      <label for="al">Alamat pengiriman</label><input id="al" placeholder="Jalan, kota, kode pos">
+      <label for="mt">Metode pembayaran</label><select id="mt"><option>Transfer bank</option><option>E-wallet</option></select>
+    </div>
+    <div class="sum"><div><span>Subtotal</span><span>Rp 187.000</span></div><div><span>Ongkir</span><span>Rp 15.000</span></div>
+      <div class="tot"><span>Total</span><span>Rp 202.000</span></div><p style="margin-top:14px"><button class="btn" style="width:100%">Buat pesanan</button></p></div>
+  </div>
+</section>
+
+<section class="screen" id="s4">
+  <div class="bar"><span class="brand">Dashboard Admin</span><span>Dashboard · Produk · Pesanan · Laporan</span></div>
+  <div class="pad">
+    <div class="stats"><div><b>Rp 4,8 jt</b><small>Penjualan bulan ini</small></div><div><b>63</b><small>Pesanan</small></div><div><b>7</b><small>Menunggu verifikasi</small></div><div><b>3</b><small>Stok menipis</small></div></div>
+    <table><tr><th>Pesanan</th><th>Pelanggan</th><th>Total</th><th>Status</th></tr>
+      <tr><td>#1042</td><td>Rani</td><td>Rp 202.000</td><td><span class="tag w">Menunggu bayar</span></td></tr>
+      <tr><td>#1041</td><td>Dewi</td><td>Rp 89.000</td><td><span class="tag">Dikemas</span></td></tr>
+      <tr><td>#1040</td><td>Sinta</td><td>Rp 114.000</td><td><span class="tag">Selesai</span></td></tr></table>
+  </div>
+</section>
+
+<section class="screen" id="s5">
+  <div class="bar"><span class="brand">Data Produk</span><button class="btn">Tambah produk</button></div>
+  <div class="pad">
+    <table><tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>
+      <tr><td>Glow Serum</td><td>Serum</td><td>89.000</td><td>24</td><td>Ubah · Hapus</td></tr>
+      <tr><td>Gentle Cleanser</td><td>Pembersih</td><td>49.000</td><td>40</td><td>Ubah · Hapus</td></tr>
+      <tr><td>Daily Moisturizer</td><td>Pelembap</td><td>65.000</td><td>18</td><td>Ubah · Hapus</td></tr>
+      <tr><td>Sunscreen SPF 50</td><td>Tabir surya</td><td>75.000</td><td>0</td><td>Ubah · Hapus</td></tr></table>
+  </div>
+</section>
+</main>
+<script>
+const tabs=document.querySelectorAll('nav button');
+tabs.forEach(b=>b.addEventListener('click',()=>{
+  tabs.forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+}));
+</script>
+</body>
+</html>

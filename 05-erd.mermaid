@@ -1,0 +1,52 @@
+erDiagram
+    PROFILES ||--o{ ORDERS : membuat
+    CATEGORIES ||--o{ PRODUCTS : memiliki
+    ORDERS ||--|{ ORDER_ITEMS : berisi
+    PRODUCTS ||--o{ ORDER_ITEMS : dipesan_dalam
+    ORDERS ||--o| PAYMENTS : dibayar_dengan
+
+    PROFILES {
+        uuid id PK "= auth.users.id"
+        text nama_lengkap
+        text no_hp
+        text alamat
+        text role "admin / pelanggan"
+        timestamptz created_at
+    }
+    CATEGORIES {
+        bigint id PK
+        text nama_kategori
+    }
+    PRODUCTS {
+        bigint id PK
+        bigint category_id FK
+        text nama_produk
+        text deskripsi
+        numeric harga
+        int stok
+        text gambar_url
+        timestamptz created_at
+    }
+    ORDERS {
+        bigint id PK
+        uuid user_id FK
+        numeric total_harga
+        text alamat_kirim
+        text status "menunggu_pembayaran / dikemas / dikirim / selesai / batal"
+        timestamptz created_at
+    }
+    ORDER_ITEMS {
+        bigint id PK
+        bigint order_id FK
+        bigint product_id FK
+        int qty
+        numeric harga_satuan
+    }
+    PAYMENTS {
+        bigint id PK
+        bigint order_id FK
+        text metode
+        text bukti_url
+        text status "menunggu / valid / ditolak"
+        timestamptz created_at
+    }

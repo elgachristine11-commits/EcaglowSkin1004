@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Masuk – Eca Glow</title>
+<link rel="stylesheet" href="css/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/common.js"></script></head>
+<body>
+<div class="login">
+  <div class="art"><h2>Kulit sehat, percaya diri tiap hari.</h2><p class="muted" style="color:inherit;opacity:.8">Belanja skincare Eca Glow dari mana saja.</p></div>
+  <form id="f">
+    <div class="brand">Eca Glow</div>
+    <div id="namaWrap" hidden><label for="nama">Nama lengkap</label><input id="nama"></div>
+    <label for="email">Email atau username</label><input id="email" type="text" autocomplete="username" required>
+    <label for="pw">Kata sandi</label><input id="pw" type="password" minlength="6" required>
+    <p style="margin-top:18px"><button class="btn" id="go">Masuk</button>
+    <button type="button" class="btn alt" id="sw">Daftar akun</button></p>
+  </form>
+</div>
+<script>
+let daftar=false;
+const q=id=>document.getElementById(id);
+q('sw').onclick=()=>{daftar=!daftar;q('namaWrap').hidden=!daftar;q('go').textContent=daftar?'Daftar':'Masuk';q('sw').textContent=daftar?'Sudah punya akun':'Daftar akun'};
+q('f').onsubmit=async e=>{
+  e.preventDefault();
+  let email=q('email').value.trim();const password=q('pw').value;if(!email.includes('@'))email+='@ecaglow.com';
+  let r;
+  if(daftar) r=await sb.auth.signUp({email,password,options:{data:{nama:q('nama').value}}});
+  else r=await sb.auth.signInWithPassword({email,password});
+  if(r.error) return toast(r.error.message,true);
+  if(!r.data.session) return toast('Cek email untuk konfirmasi akun, lalu masuk.');
+  const p=await getProfile();
+  location.href=p?.role==='admin'?'admin/index.html':'index.html';
+};
+</script></body></html>

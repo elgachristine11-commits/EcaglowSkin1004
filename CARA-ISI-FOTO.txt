@@ -1,0 +1,19 @@
+FOTO PRODUK SKIN1004
+Simpan foto produk di folder ini dengan nama file persis seperti di bawah.
+Ambil foto dari toko resmi SKIN1004 (website resmi, Tokopedia, atau Shopee Official Store)
+atau foto produk milik toko Anda sendiri. Format JPG, rasio persegi, latar putih lebih rapi.
+Jika file belum ada, website menampilkan ikon sementara.
+
+centella-ampoule-100ml.jpg
+centella-ampoule-30ml.jpg
+tone-brightening-capsule-ampoule-30ml.jpg
+teca-ampoule-50ml.jpg
+centella-toning-toner-210ml.jpg
+hyalu-cica-brightening-toner-210ml.jpg
+ampoule-foam-125ml.jpg
+light-cleansing-oil-200ml.jpg
+centella-soothing-cream-75ml.jpg
+teca-cream-75ml.jpg
+hyalu-cica-water-fit-sun-serum-50ml.jpg
+
+Produk baru: tambahkan lewat halaman admin > Produk, isi kolom "Foto produk" dengan images/nama-file.jpg

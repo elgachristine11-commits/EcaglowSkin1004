@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Keranjang – Eca Glow</title>
+<link rel="stylesheet" href="css/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/common.js"></script></head>
+<body><header id="nav"></header>
+<main><h1>Keranjang & checkout</h1>
+<div class="two"><div class="card"><div id="isi"></div>
+<label for="alamat">Alamat pengiriman</label><textarea id="alamat" rows="3" required></textarea>
+<label for="metode">Metode pembayaran</label><select id="metode"><option>Transfer bank</option><option>E-wallet</option></select></div>
+<div class="card sum" style="height:fit-content"><div><span>Total</span><span id="total">Rp 0</span></div>
+<div class="tot"></div><button class="btn" id="buat" style="width:100%">Buat pesanan</button></div></div></main>
+<script>
+let me;
+function gambar(){
+  const c=cart.get();
+  isi.innerHTML=c.length?'<table><tr><th>Produk</th><th>Qty</th><th>Subtotal</th><th></th></tr>'+c.map((i,x)=>
+   `<tr><td>${esc(i.nama)}</td><td><input type="number" min="1" max="${i.stok}" value="${i.qty}" style="width:70px" onchange="ubah(${x},this.value)"></td>
+   <td>${rupiah(i.harga*i.qty)}</td><td><button class="btn alt sm" onclick="hapus(${x})">Hapus</button></td></tr>`).join('')+'</table>':'<p class="muted">Keranjang kosong. <a href="index.html">Lihat katalog</a></p>';
+  total.textContent=rupiah(c.reduce((a,i)=>a+i.harga*i.qty,0));
+  renderNav(me);
+}
+function ubah(x,v){const c=cart.get();c[x].qty=Math.max(1,Math.min(c[x].stok,+v||1));cart.set(c);gambar()}
+function hapus(x){const c=cart.get();c.splice(x,1);cart.set(c);gambar()}
+buat.onclick=async()=>{
+  const c=cart.get();
+  if(!c.length) return toast('Keranjang kosong',true);
+  if(!alamat.value.trim()) return toast('Isi alamat pengiriman',true);
+  buat.disabled=true;
+  const {error}=await sb.rpc('buat_pesanan',{p_alamat:alamat.value.trim(),p_metode:metode.value,p_items:c.map(i=>({product_id:i.id,qty:i.qty}))});
+  buat.disabled=false;
+  if(error) return toast(error.message,true);
+  cart.clear();location.href='pesanan.html';
+};
+(async()=>{me=await guard();if(me){alamat.value=me.alamat||'';gambar()}})();
+</script></body></html>

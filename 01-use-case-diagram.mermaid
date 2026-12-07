@@ -1,0 +1,25 @@
+flowchart LR
+    P(["👤 Pelanggan"])
+    A(["👤 Admin"])
+    subgraph SYS["Sistem Penjualan Skincare Eca Glow Online"]
+        direction TB
+        U1([Registrasi])
+        U2([Login])
+        U3([Lihat Katalog Produk])
+        U4([Cari & Filter Produk])
+        U5([Kelola Keranjang])
+        U6([Checkout Pesanan])
+        U7([Upload Bukti Pembayaran])
+        U8([Lihat Riwayat Pesanan])
+        U9([Kelola Data Produk - CRUD])
+        U10([Kelola Kategori])
+        U11([Kelola Pesanan & Verifikasi Bayar])
+        U12([Lihat Dashboard & Laporan])
+        U13([Logout])
+    end
+    P --- U1 & U2 & U3 & U4 & U5 & U6 & U7 & U8 & U13
+    A --- U2 & U9 & U10 & U11 & U12 & U13
+    U6 -. include .-> U5
+    U7 -. extend .-> U6
+    U9 -. include .-> U2
+    U11 -. include .-> U2

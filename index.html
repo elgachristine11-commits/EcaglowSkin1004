@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard – Eca Glow</title>
+<link rel="stylesheet" href="../css/style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.BASE='../'</script><script src="../js/config.js"></script><script src="../js/common.js"></script></head>
+<body><header id="nav"></header>
+<main><h1>Dashboard admin</h1>
+<div class="stats"><div><b id="s1">–</b><small>Penjualan (pesanan terverifikasi)</small></div><div><b id="s2">–</b><small>Total pesanan</small></div><div><b id="s3">–</b><small>Menunggu pembayaran</small></div><div><b id="s4">–</b><small>Stok menipis (≤5)</small></div></div>
+<div class="card"><h2>Pesanan terbaru</h2><table id="tb"></table></div></main>
+<script>
+(async()=>{
+  const me=await guard('admin');if(!me)return;renderNav(me);
+  const [{data:o},{data:p}]=await Promise.all([
+    sb.from('orders').select('*, profiles(nama_lengkap)').order('created_at',{ascending:false}),
+    sb.from('products').select('stok')]);
+  s1.textContent=rupiah(o.filter(x=>x.status!=='menunggu_pembayaran'&&x.status!=='batal').reduce((a,x)=>a+Number(x.total_harga),0));
+  s2.textContent=o.length;s3.textContent=o.filter(x=>x.status==='menunggu_pembayaran').length;s4.textContent=p.filter(x=>x.stok<=5).length;
+  tb.innerHTML='<tr><th>No.</th><th>Pelanggan</th><th>Total</th><th>Status</th></tr>'+o.slice(0,8).map(x=>'<tr><td>#'+x.id+'</td><td>'+esc(x.profiles?.nama_lengkap||'-')+'</td><td>'+rupiah(x.total_harga)+'</td><td>'+STATUS[x.status]+'</td></tr>').join('');
+})();
+</script></body></html>

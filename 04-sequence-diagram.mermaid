@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor P as Pelanggan
+    participant W as Web (HTML + JS)
+    participant AU as Supabase Auth
+    participant DB as Supabase Database
+    participant ST as Supabase Storage
+    actor A as Admin
+
+    P->>W: Buka halaman login
+    W->>AU: signInWithPassword(email, password)
+    AU-->>W: Session + JWT
+    P->>W: Buka katalog
+    W->>DB: select * from products
+    DB-->>W: Daftar produk
+    W-->>P: Tampilkan katalog
+    P->>W: Tambah ke keranjang & checkout
+    W->>DB: insert orders + order_items
+    DB-->>W: order_id, status = menunggu_pembayaran
+    W-->>P: Tampilkan ringkasan pesanan
+    P->>W: Upload bukti pembayaran
+    W->>ST: upload(bukti.jpg)
+    ST-->>W: URL file
+    W->>DB: insert payments (order_id, url)
+    A->>W: Buka dashboard pesanan
+    W->>DB: select orders, payments
+    A->>W: Verifikasi pembayaran
+    W->>DB: update orders set status = dikemas
+    DB-->>W: OK
+    W-->>P: Status pesanan diperbarui
